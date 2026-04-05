@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Championnat Local</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d14;
+    --surface: #111520;
+    --card: #161b28;
+    --border: #1e2535;
+    --accent: #f5c518;
+    --accent2: #3b82f6;
+    --green: #22c55e;
+    --red: #ef4444;
+    --draw: #f59e0b;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --light: #9ca3af;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0f1623 0%, #111d30 50%, #0f1623 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 0 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+  }
+  .logo-badge {
+    width: 42px; height: 42px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue';
+    font-size: 20px;
+    color: #000;
+    flex-shrink: 0;
+  }
+  .logo-text {
+    font-family: 'Bebas Neue';
+    font-size: 22px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* NAV TABS */
+  .nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans';
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    padding: 14px 20px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all .2s;
+  }
+  .nav-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .nav-btn:hover { color: var(--text); }
+
+  /* MAIN */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Bebas Neue';
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* CLASSEMENT TABLE */
+  .table-wrap {
+    background: var(--card);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .classement-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .classement-table thead th {
+    background: #0f1623;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .classement-table thead th:first-child { text-align: left; padding-left: 16px; }
+  .classement-table tbody tr {
+    border-top: 1px solid var(--border);
+    transition: background .15s;
+  }
+  .classement-table tbody tr:hover { background: rgba(255,255,255,.03); }
+  .classement-table td {
+    padding: 13px 10px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .classement-table td:first-child { text-align: left; padding-left: 16px; }
+  .rank {
+    font-family: 'Bebas Neue';
+    font-size: 16px;
+    color: var(--muted);
+    width: 28px;
+    text-align: center;
+  }
+  .rank.top { color: var(--accent); }
+  .team-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .team-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+    letter-spacing: 0;
+  }
+  .team-name { font-weight: 600; font-size: 14px; }
+  .pts-cell {
+    font-family: 'Bebas Neue';
+    font-size: 20px;
+    color: var(--accent);
+  }
+  .form-badges {
+    display: flex; gap: 3px; justify-content: center;
+  }
+  .fb {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fb.W { background: var(--green); color: #000; }
+  .fb.D { background: var(--draw); color: #000; }
+  .fb.L { background: var(--red); color: #fff; }
+
+  /* JOURNEES */
+  .journee-block { margin-bottom: 24px; }
+  .journee-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .journee-num {
+    font-family: 'Bebas Neue';
+    font-size: 14px;
+    background: var(--accent);
+    color: #000;
+    padding: 3px 10px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+  }
+  .journee-label { color: var(--muted); font-size: 12px; font-weight: 500; }
+
+  .match-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .match-card:hover { border-color: rgba(245,197,24,.25); }
+  .match-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 14px 16px;
+    gap: 12px;
+  }
+  .match-team {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .match-team.right {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+  .match-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 10px;
+    flex-shrink: 0;
+  }
+  .score-box {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: #0f1623;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    min-width: 80px;
+    justify-content: center;
+  }
+  .score-num {
+    font-family: 'Bebas Neue';
+    font-size: 22px;
+    padding: 6px 12px;
+    line-height: 1;
+  }
+  .score-sep {
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 0 2px;
+  }
+  .score-box.win-left .score-num:first-child { color: var(--green); }
+  .score-box.win-right .score-num:last-child { color: var(--green); }
+  .score-box.draw .score-num { color: var(--draw); }
+  .vs-box {
+    background: #0f1623;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    font-family: 'Bebas Neue';
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    min-width: 80px;
+    text-align: center;
+  }
+
+  /* EQUIPES */
+  .teams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .team-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .team-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .team-card-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px;
+  }
+  .team-card-name {
+    font-family: 'Bebas Neue';
+    font-size: 18px;
+    letter-spacing: 1px;
+    line-height: 1.1;
+  }
+  .team-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .team-stat {
+    background: #0f1623;
+    border-radius: 8px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .team-stat-val {
+    font-family: 'Bebas Neue';
+    font-size: 18px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .team-stat-lbl {
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-top: 2px;
+  }
+
+  /* TABS VIEW */
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+
+  /* BADGE COLORS */
+  .c1 { background: #1e3a5f; color: #60a5fa; }
+  .c2 { background: #1a3a1a; color: #4ade80; }
+  .c3 { background: #3b1f1f; color: #f87171; }
+  .c4 { background: #3b2e10; color: #fbbf24; }
+  .c5 { background: #2d1f3d; color: #c084fc; }
+  .c6 { background: #1f3535; color: #34d399; }
+
+  /* RESPONSIVE */
+  @media(max-width:600px) {
+    .match-team { font-size: 11px; }
+    .score-num { font-size: 18px; padding: 5px 8px; }
+    .team-name { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo-badge">⚽</div>
+    <div>
+      <div class="logo-text">Championnat Local</div>
+      <div class="logo-sub">Ligue Aller · Retour — 2024/25</div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showTab('classement')">Classement</button>
+    <button class="nav-btn" onclick="showTab('calendrier')">Calendrier</button>
+    <button class="nav-btn" onclick="showTab('equipes')">Équipes</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- CLASSEMENT -->
+  <div class="tab-view active" id="tab-classement">
+    <div class="section-title">Classement Général</div>
+    <div class="table-wrap">
+      <table class="classement-table" id="classement-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th style="text-align:left;padding-left:16px">Équipe</th>
+            <th>J</th>
+            <th>G</th>
+            <th>N</th>
+            <th>P</th>
+            <th>BP</th>
+            <th>BC</th>
+            <th>DB</th>
+            <th>Pts</th>
+            <th>Forme</th>
+          </tr>
+        </thead>
+        <tbody id="classement-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CALENDRIER -->
+  <div class="tab-view" id="tab-calendrier">
+    <div id="calendrier-container"></div>
+  </div>
+
+  <!-- EQUIPES -->
+  <div class="tab-view" id="tab-equipes">
+    <div class="section-title">Équipes</div>
+    <div class="teams-grid" id="teams-grid"></div>
+  </div>
+
+</div>
+
+<script>
+// ===================== DATA =====================
+const teams = [
+  { id: 'sauvage',    name: 'FC Sauvage',      short: 'SAU', cls: 'c1' },
+  { id: 'freche',     name: 'La Frechè FC',     short: 'FRE', cls: 'c2' },
+  { id: 'arc',        name: 'FC Arc-en-ciel',   short: 'ARC', cls: 'c3' },
+  { id: 'alleluia',   name: 'FC Alléluia',      short: 'ALL', cls: 'c4' },
+  { id: 'kl',         name: 'FC Kl',            short: 'KL',  cls: 'c5' },
+  { id: 'resan',      name: 'Team Resan',       short: 'RES', cls: 'c6' },
+];
+
+// Round Robin schedule generator (6 teams, aller-retour)
+function generateSchedule(teams) {
+  const n = teams.length;
+  const ids = teams.map(t => t.id);
+  const rounds = [];
+  const list = [...ids];
+  const fixed = list.shift(); // fix first team
+
+  for (let r = 0; r < n - 1; r++) {
+    const round = [];
+    const circle = [fixed, ...list];
+    for (let i = 0; i < n / 2; i++) {
+      round.push({ home: circle[i], away: circle[n - 1 - i] });
+    }
+    rounds.push(round);
+    // rotate
+    list.unshift(list.pop());
+  }
+  return rounds;
+}
+
+const aller = generateSchedule(teams);
+const retour = aller.map(round =>
+  round.map(m => ({ home: m.away, away: m.home }))
+);
+const allRounds = [...aller, ...retour];
+
+// Known results
+const results = {
+  '1': [
+    { home: 'sauvage', away: 'freche',   hs: 2, as: 2 },
+    { home: 'arc',     away: 'alleluia', hs: 3, as: 2 },
+    { home: 'kl',      away: 'resan',    hs: 4, as: 2 },
+  ],
+  '2': [
+    { home: 'sauvage', away: 'arc',      hs: 2, as: 2 },
+    { home: 'freche',  away: 'resan',    hs: 3, as: 4 },
+  ],
+};
+
+function getResult(journee, home, away) {
+  const jRes = results[String(journee)];
+  if (!jRes) return null;
+  return jRes.find(r => r.home === home && r.away === away) || null;
+}
+
+// ===================== CLASSEMENT =====================
+function computeStandings() {
+  const stats = {};
+  teams.forEach(t => {
+    stats[t.id] = { id: t.id, j: 0, g: 0, n: 0, p: 0, bp: 0, bc: 0, form: [] };
+  });
+
+  Object.entries(results).forEach(([jNum, matches]) => {
+    matches.forEach(m => {
+      const h = stats[m.home], a = stats[m.away];
+      h.j++; a.j++;
+      h.bp += m.hs; h.bc += m.as;
+      a.bp += m.as; a.bc += m.hs;
+      if (m.hs > m.as) { h.g++; a.p++; h.form.push('W'); a.form.push('L'); }
+      else if (m.hs < m.as) { a.g++; h.p++; h.form.push('L'); a.form.push('W'); }
+      else { h.n++; a.n++; h.form.push('D'); a.form.push('D'); }
+    });
+  });
+
+  return Object.values(stats).map(s => ({
+    ...s,
+    pts: s.g * 3 + s.n,
+    db: s.bp - s.bc,
+  })).sort((a, b) => b.pts - a.pts || b.db - a.db || b.bp - a.bp);
+}
+
+function renderClassement() {
+  const standings = computeStandings();
+  const tbody = document.getElementById('classement-body');
+  tbody.innerHTML = '';
+  standings.forEach((s, i) => {
+    const t = teams.find(t => t.id === s.id);
+    const form = s.form.slice(-5).reverse();
+    tbody.innerHTML += `
+      <tr>
+        <td><span class="rank ${i < 2 ? 'top' : ''}">${i + 1}</span></td>
+        <td>
+          <div class="team-cell">
+            <div class="team-icon ${t.cls}">${t.short}</div>
+            <span class="team-name">${t.name}</span>
+          </div>
+        </td>
+        <td>${s.j}</td>
+        <td>${s.g}</td>
+        <td>${s.n}</td>
+        <td>${s.p}</td>
+        <td>${s.bp}</td>
+        <td>${s.bc}</td>
+        <td style="color:${s.db >= 0 ? 'var(--green)' : 'var(--red)'}">${s.db > 0 ? '+' : ''}${s.db}</td>
+        <td class="pts-cell">${s.pts}</td>
+        <td>
+          <div class="form-badges">
+            ${form.map(f => `<div class="fb ${f}">${f}</div>`).join('')}
+          </div>
+        </td>
+      </tr>`;
+  });
+}
+
+// ===================== CALENDRIER =====================
+function renderCalendrier() {
+  const container = document.getElementById('calendrier-container');
+  container.innerHTML = '';
+
+  allRounds.forEach((round, i) => {
+    const jNum = i + 1;
+    const isAller = jNum <= 5;
+    const block = document.createElement('div');
+    block.className = 'journee-block';
+    block.innerHTML = `
+      <div class="journee-header">
+        <span class="journee-num">J${jNum}</span>
+        <span class="journee-label">${isAller ? 'Phase Aller' : 'Phase Retour'}</span>
+      </div>`;
+
+    round.forEach(m => {
+      const res = getResult(jNum, m.home, m.away);
+      const ht = teams.find(t => t.id === m.home);
+      const at = teams.find(t => t.id === m.away);
+      let scoreHtml;
+      if (res) {
+        let cls = 'draw';
+        if (res.hs > res.as) cls = 'win-left';
+        else if (res.as > res.hs) cls = 'win-right';
+        scoreHtml = `
+          <div class="score-box ${cls}">
+            <span class="score-num">${res.hs}</span>
+            <span class="score-sep">-</span>
+            <span class="score-num">${res.as}</span>
+          </div>`;
+      } else {
+        scoreHtml = `<div class="vs-box">VS</div>`;
+      }
+
+      block.innerHTML += `
+        <div class="match-card">
+          <div class="match-inner">
+            <div class="match-team">
+              <div class="match-icon ${ht.cls}">${ht.short}</div>
+              <span>${ht.name}</span>
+            </div>
+            ${scoreHtml}
+            <div class="match-team right">
+              <div class="match-icon ${at.cls}">${at.short}</div>
+              <span>${at.name}</span>
+            </div>
+          </div>
+        </div>`;
+    });
+
+    container.appendChild(block);
+  });
+}
+
+// ===================== EQUIPES =====================
+function renderEquipes() {
+  const standings = computeStandings();
+  const grid = document.getElementById('teams-grid');
+  grid.innerHTML = '';
+  teams.forEach(t => {
+    const s = standings.find(st => st.id === t.id);
+    grid.innerHTML += `
+      <div class="team-card">
+        <div class="team-card-header">
+          <div class="team-card-icon ${t.cls}">${t.short}</div>
+          <div>
+            <div class="team-card-name">${t.name}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">${s.pts} pts · ${s.j} matchs joués</div>
+          </div>
+        </div>
+        <div class="team-stats-row">
+          <div class="team-stat"><div class="team-stat-val">${s.g}</div><div class="team-stat-lbl">Victoires</div></div>
+          <div class="team-stat"><div class="team-stat-val">${s.n}</div><div class="team-stat-lbl">Nuls</div></div>
+          <div class="team-stat"><div class="team-stat-val">${s.p}</div><div class="team-stat-lbl">Défaites</div></div>
+          <div class="team-stat"><div class="team-stat-val">${s.bp}</div><div class="team-stat-lbl">Buts</div></div>
+        </div>
+      </div>`;
+  });
+}
+
+// ===================== TABS =====================
+function showTab(name) {
+  document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ===================== INIT =====================
+renderClassement();
+renderCalendrier();
+renderEquipes();
+</script>
+</body>
+</html>
